@@ -1,60 +1,120 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Offline Story Film</title>
+  <title>Offline Story Film Generator</title>
   <style>
-    body { margin: 0; font-family: Arial, sans-serif; overflow: hidden; background: #000; color: #fff; }
-    #filmContainer { position: relative; width: 100vw; height: 100vh; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; }
-    .scene {
+    body { margin: 0; font-family: Arial; overflow: hidden; background: #87ceeb; }
+    #scene { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    .character {
       position: absolute;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      transition: opacity 1s ease;
-      font-size: 2em;
-      padding: 20px;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 80px;
+      font-weight: bold;
+      color: white;
+      font-size: 20px;
     }
-    .scene.visible { opacity: 1; }
-    .character { font-weight: bold; color: #FFD700; }
-    .location { color: #00BFFF; }
+    #luna { background: orange; left: 0; top: 300px; }
+    #merlin { background: blue; left: 800px; top: 300px; }
+    .object {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: yellow;
+      display: none;
+      text-align: center;
+      line-height: 50px;
+    }
+    #crystal { left: 400px; top: 250px; }
+    #storyText {
+      position: absolute; bottom: 20px; width: 100%; text-align: center;
+      font-size: 1.2em; color: #fff; text-shadow: 1px 1px 2px #000;
+    }
   </style>
 </head>
 <body>
-  <div id="filmContainer"></div>
+  <div id="scene">
+    <div id="luna" class="character">L</div>
+    <div id="merlin" class="character">M</div>
+    <div id="crystal" class="object">💎</div>
+    <div id="storyText"></div>
+  </div>
 
   <script>
-    const story = [
-      { text: "Luna the cat awoke in a shimmering forest where magic floated in the air.", location: "shimmering forest" },
-      { text: "She found a glowing crystal that pulsed with energy.", location: "mystical cave" },
-      { text: "Along the way, Merlin the wizard guided her through danger.", location: "enchanted mountain" },
-      { text: "Suddenly, a dark sorcerer appeared, threatening the forest.", location: "dark castle" },
-      { text: "Luna discovered a hidden power within herself and defeated the sorcerer.", location: "forest clearing" },
-      { text: "Finally, Luna returned home, forever changed by the adventures she'd experienced.", location: "cozy cottage" }
+    // Offline story generator (simple example)
+    const storyParagraphs = [
+      "Luna the cat awoke in a shimmering forest.",
+      "She found a glowing crystal.",
+      "Merlin the wizard appeared to guide her.",
+      "A dark sorcerer suddenly appeared!",
+      "Luna discovered a hidden power and defeated the sorcerer.",
+      "Finally, Luna returned home, happy and triumphant."
     ];
 
-    const container = document.getElementById("filmContainer");
+    // Map story paragraphs to actions
+    const storyActions = [
+      { character: "luna", action: "walk", x: 300, y: 300, text: storyParagraphs[0] },
+      { character: "luna", action: "pick", object: "crystal", text: storyParagraphs[1] },
+      { character: "merlin", action: "walk", x: 500, y: 300, text: storyParagraphs[2] },
+      { character: "luna", action: "alert", text: storyParagraphs[3] },
+      { character: "luna", action: "power", text: storyParagraphs[4] },
+      { character: "luna", action: "celebrate", character2: "merlin", text: storyParagraphs[5] }
+    ];
 
-    function createScene(text, location) {
-      const scene = document.createElement("div");
-      scene.className = "scene";
-      scene.innerHTML = `<span class="location">${location}</span><br>${text}`;
-      container.appendChild(scene);
-      return scene;
+    const luna = document.getElementById("luna");
+    const merlin = document.getElementById("merlin");
+    const crystal = document.getElementById("crystal");
+    const storyTextDiv = document.getElementById("storyText");
+
+    function moveCharacter(characterEl, x, y) {
+      characterEl.style.transition = "all 1.5s ease";
+      characterEl.style.left = x + "px";
+      characterEl.style.top = y + "px";
     }
 
-    async function playFilm() {
-      const scenes = story.map(s => createScene(s.text, s.location));
-      for (let i = 0; i < scenes.length; i++) {
-        scenes[i].classList.add("visible");
-        await new Promise(r => setTimeout(r, 2500)); // each scene shows for 2.5s
-        scenes[i].classList.remove("visible");
+    function showObject(objEl) { objEl.style.display = "block"; }
+    function hideObject(objEl) { objEl.style.display = "none"; }
+
+    async function playStory() {
+      for (let step of storyActions) {
+        storyTextDiv.textContent = step.text;
+
+        if (step.action === "walk") {
+          const el = document.getElementById(step.character);
+          moveCharacter(el, step.x, step.y);
+        } else if (step.action === "pick") {
+          const el = document.getElementById(step.character);
+          showObject(document.getElementById(step.object));
+          await new Promise(r => setTimeout(r, 1000));
+          hideObject(document.getElementById(step.object));
+        } else if (step.action === "alert") {
+          const el = document.getElementById(step.character);
+          el.style.transform = "scale(1.5)";
+          await new Promise(r => setTimeout(r, 1000));
+          el.style.transform = "scale(1)";
+        } else if (step.action === "power") {
+          const el = document.getElementById(step.character);
+          el.style.background = "red";
+          await new Promise(r => setTimeout(r, 1500));
+          el.style.background = "orange";
+        } else if (step.action === "celebrate") {
+          const el1 = document.getElementById(step.character);
+          const el2 = document.getElementById(step.character2);
+          el1.style.transform = "scale(1.5)";
+          el2.style.transform = "scale(1.5)";
+          await new Promise(r => setTimeout(r, 1500));
+          el1.style.transform = "scale(1)";
+          el2.style.transform = "scale(1)";
+        }
+
+        await new Promise(r => setTimeout(r, 1500));
       }
     }
 
-    playFilm();
+    playStory();
   </script>
 </body>
 </html>
