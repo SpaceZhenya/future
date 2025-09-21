@@ -1,91 +1,60 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Offline Animated Story Generator</title>
+  <title>Offline Story Film</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 900px; margin: auto; padding: 20px; }
-    input, select, button { width: 100%; margin: 10px 0; padding: 12px; font-size: 16px; }
-    #storyContainer { margin-top: 20px; max-height: 700px; overflow-y: auto; }
-    .storyParagraph {
+    body { margin: 0; font-family: Arial, sans-serif; overflow: hidden; background: #000; color: #fff; }
+    #filmContainer { position: relative; width: 100vw; height: 100vh; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; }
+    .scene {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 1s ease, transform 1s ease;
-      margin-bottom: 20px;
-      padding: 10px;
-      border-radius: 6px;
-      background-color: #f0f0f0;
+      transition: opacity 1s ease;
+      font-size: 2em;
+      padding: 20px;
     }
-    .storyParagraph.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    button { background: #4CAF50; color: white; border: none; border-radius: 6px; cursor: pointer; }
-    button:hover { background: #45a049; }
+    .scene.visible { opacity: 1; }
+    .character { font-weight: bold; color: #FFD700; }
+    .location { color: #00BFFF; }
   </style>
 </head>
 <body>
-  <h1>Offline Animated Story Generator</h1>
-
-  <label>Genre:</label>
-  <select id="genre">
-    <option value="fantasy">Fantasy</option>
-    <option value="adventure">Adventure</option>
-    <option value="mystery">Mystery</option>
-  </select>
-
-  <label>Main character name:</label>
-  <input type="text" id="character" placeholder="e.g., Luna the cat">
-
-  <label>Story prompt:</label>
-  <input type="text" id="prompt" placeholder="The adventure begins">
-
-  <button id="generateBtn">Generate Story</button>
-
-  <div id="storyContainer"></div>
+  <div id="filmContainer"></div>
 
   <script>
-    const storyChunks = [
-      "awoke in a shimmering forest where magic floated in the air.",
-      "found a glowing crystal that pulsed with energy.",
-      "met a wise dragon who revealed secrets of the ancient world.",
-      "journeyed through mountains and valleys filled with enchanted creatures.",
-      "discovered powers within themselves they never knew existed.",
-      "returned home, forever changed by the adventures they'd experienced."
+    const story = [
+      { text: "Luna the cat awoke in a shimmering forest where magic floated in the air.", location: "shimmering forest" },
+      { text: "She found a glowing crystal that pulsed with energy.", location: "mystical cave" },
+      { text: "Along the way, Merlin the wizard guided her through danger.", location: "enchanted mountain" },
+      { text: "Suddenly, a dark sorcerer appeared, threatening the forest.", location: "dark castle" },
+      { text: "Luna discovered a hidden power within herself and defeated the sorcerer.", location: "forest clearing" },
+      { text: "Finally, Luna returned home, forever changed by the adventures she'd experienced.", location: "cozy cottage" }
     ];
 
-    function shuffleArray(array) {
-      for (let i = array.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [array[i], array[j]] = [array[j], array[i]];
+    const container = document.getElementById("filmContainer");
+
+    function createScene(text, location) {
+      const scene = document.createElement("div");
+      scene.className = "scene";
+      scene.innerHTML = `<span class="location">${location}</span><br>${text}`;
+      container.appendChild(scene);
+      return scene;
+    }
+
+    async function playFilm() {
+      const scenes = story.map(s => createScene(s.text, s.location));
+      for (let i = 0; i < scenes.length; i++) {
+        scenes[i].classList.add("visible");
+        await new Promise(r => setTimeout(r, 2500)); // each scene shows for 2.5s
+        scenes[i].classList.remove("visible");
       }
     }
 
-    async function generateStory() {
-      const container = document.getElementById('storyContainer');
-      container.innerHTML = "";
-      const character = document.getElementById('character').value || "The hero";
-      const prompt = document.getElementById('prompt').value || "";
-      shuffleArray(storyChunks);
-
-      const storyParagraphs = [];
-
-      // Create 10 paragraphs
-      for (let i = 0; i < 10; i++) {
-        const p = document.createElement("p");
-        p.className = "storyParagraph";
-        p.textContent = `${character} ${storyChunks[i % storyChunks.length]}`;
-        storyParagraphs.push(p);
-        container.appendChild(p);
-      }
-
-      // Animate paragraphs one by one
-      for (let i = 0; i < storyParagraphs.length; i++) {
-        await new Promise(resolve => setTimeout(resolve, 800)); // 0.8s delay
-        storyParagraphs[i].classList.add("visible");
-      }
-    }
-
-    document.getElementById('generateBtn').addEventListener('click', generateStory);
+    playFilm();
   </script>
 </body>
 </html>
